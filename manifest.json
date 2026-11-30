@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "BugReplay",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Capture debugging evidence without opening DevTools.",
   "permissions": [
     "debugger",
     "storage",
     "activeTab",
-    "clipboardWrite"
+    "clipboardWrite",
+    "alarms"
   ],
   "background": {
     "service_worker": "background.js"
