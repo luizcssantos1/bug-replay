@@ -3,7 +3,7 @@
 **English** · [Português (Brasil)](README.pt-BR.md)
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue) ![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![CI](https://github.com/luizcssantos1/bug-replay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/luizcssantos1/bug-replay/actions/workflows/ci.yml)
+[![Build and release](https://github.com/luizcssantos1/bug-replay/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/luizcssantos1/bug-replay/actions/workflows/release.yml)
 
 Open-source Chromium extension for collecting network and console evidence without opening DevTools. Experimental v0.2.0.
 
@@ -20,7 +20,7 @@ Capture debugging evidence during a QA session and turn it into a reproducible b
 - REC toolbar badge, counters and URL/method and status filters.
 
 ## Install
-1. Download the repository ZIP from Code > Download ZIP, or clone the repository.
+1. Download the installable ZIP from [Releases](https://github.com/luizcssantos1/bug-replay/releases) or the bug-replay artifact from a [successful build](https://github.com/luizcssantos1/bug-replay/actions/workflows/release.yml). If using the artifact, extract the inner ZIP as well.
 2. Extract it and open `chrome://extensions/` or `brave://extensions/`.
 3. Enable Developer mode, select Load unpacked and choose the folder containing `manifest.json`.
 
@@ -29,7 +29,7 @@ Open the extension on an authorized test tab, configure allowed origins and rete
 
 ## Manual testing with a local lab
 
-1. Download the installable **bug-replay** artifact from the [CI workflow](https://github.com/luizcssantos1/bug-replay/actions/workflows/ci.yml), extract and load the folder containing manifest.json in Brave/Chrome (Chromium 118+).
+1. Download the installable **bug-replay** artifact from the [build workflow](https://github.com/luizcssantos1/bug-replay/actions/workflows/release.yml), extract and load the folder containing manifest.json in Brave/Chrome (Chromium 118+).
 2. Clone the repository or download [lab/server.mjs](lab/server.mjs). With Node.js 22, run `npm run lab` at the repository root or `node server.mjs` in the file's folder.
 3. Open http://127.0.0.1:8765 in a normal tab. Open BugReplay, confirm the exact origin and consent, and click Start. The toolbar badge should show REC.
 4. Click GET 200, POST 201, GET 400, GET 500, Slow response, XHR 200, Console error and JavaScript exception on the lab page.
@@ -40,7 +40,9 @@ The lab binds only to 127.0.0.1, uses synthetic data and requires no external se
 
 ### Publishing
 
-In [Unit tests and validation](https://github.com/luizcssantos1/bug-replay/actions/workflows/ci.yml), run the workflow on main with publish enabled to create a prerelease after the quality gate. The ZIP contains the extension; the lab is in the source repository.
+In [Build and release BugReplay](https://github.com/luizcssantos1/bug-replay/actions/workflows/release.yml), select Run workflow on main with publish enabled to create a prerelease. Alternatively, push a vX.Y.Z tag matching manifest.json and package.json, pointing to a commit on main. Ordinary main pushes build the ZIP without publishing a release. Disable publish to generate an artifact only.
+
+Publishing requires tests, coverage quality gate, manifest validation and ZIP integrity checks. The published asset is bug-replay-vX.Y.Z.zip, available in [Releases](https://github.com/luizcssantos1/bug-replay/releases). Increment both versions before publishing again; existing releases are not overwritten. The lab remains in the source repository.
 
 ## Architecture and development
 Plain JavaScript · Manifest V3 · chrome.debugger/CDP · chrome.storage.session. No npm build is required. Main files: `background.js`, `popup.html`, `popup.js`, `manifest.json`.
@@ -71,7 +73,7 @@ Measured baseline from [CI #16](https://github.com/luizcssantos1/bug-replay/acti
 | Functions | 95.83% | 75% |
 | Branches | 79.38% | 60% |
 
-CI validates syntax, runs tests and enforces the coverage gate on pushes, PRs and manual runs. Failures block extension packaging. JUnit, HTML, LCOV and JSON coverage reports are uploaded in the unit-test-reports artifact for 14 days. The installable ZIP is uploaded as the bug-replay artifact after checks pass. Tests use mocked Chromium APIs, jsdom and synthetic data; they do not replace real Chrome/Brave validation or security audits.
+The ci.yml workflow validates feature branches and PRs, with optional manual execution. The release.yml workflow reuses CI for main pushes, version tags and manual build/release runs. Both require syntax checks, tests and the coverage gate. Failures block extension packaging. JUnit, HTML, LCOV and JSON coverage reports are uploaded in the unit-test-reports artifact for 14 days. The installable ZIP is uploaded as the bug-replay artifact after checks pass. Tests use mocked Chromium APIs, jsdom and synthetic data; they do not replace real Chrome/Brave validation or security audits.
 
 ## Roadmap
 Real-browser E2E tests, real-browser validation of prereleases, expanded branch coverage and a real demonstration.
