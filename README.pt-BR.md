@@ -61,20 +61,20 @@ npm run test:coverage
 npm run test:ci
 ```
 
-Baseline medida em [CI #2](https://github.com/luizcssantos1/bug-replay/actions/runs/50222762474), em 18/12/2026:
+Baseline medida em [CI #16](https://github.com/luizcssantos1/bug-replay/actions/runs/50223450143), em 18/12/2026:
 
 | Métrica | Resultado | Mínimo obrigatório |
 | --- | ---: | ---: |
-| Testes | 39/39 | Todos |
+| Testes | 51/51 | Todos |
 | Linhas | 100% | 80% |
 | Instruções | 100% | 80% |
-| Funções | 95,23% | 75% |
-| Ramificações | 77,98% | 60% |
+| Funções | 95,83% | 75% |
+| Ramificações | 79,38% | 60% |
 
 A pipeline executa validação de sintaxe, testes e Quality Gate em pushes e PRs, com execução manual opcional. Falhas bloqueiam o ZIP instalável. Relatórios JUnit e cobertura HTML, LCOV e JSON ficam no artefato unit-test-reports por 14 dias. O ZIP é disponibilizado como artefato bug-replay após aprovação. Os testes usam APIs Chromium simuladas, jsdom e dados sintéticos; não substituem validação real em Chrome/Brave nem auditoria de segurança.
 
 ## Roadmap
-Testes E2E em navegador real, automação de releases publicadas, ampliação de cobertura de ramificações e demonstração real.
+Testes E2E em navegador real, validação de pré-releases em navegador real, ampliação de cobertura de ramificações e demonstração real.
 
 ## Licença
 [MIT](LICENSE)
