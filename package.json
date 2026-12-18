@@ -1,6 +1,6 @@
 {
   "name": "bug-replay",
-  "version": "0.1.6",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:ci": "vitest run --coverage --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml",
-    "check": "node --check background.js && node --check popup.js"
+    "check": "node --check background.js && node --check popup.js",
+    "lab": "node lab/server.mjs"
   },
   "devDependencies": {
     "vitest": "3.2.7",
