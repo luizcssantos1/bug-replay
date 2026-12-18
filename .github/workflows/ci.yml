@@ -1,13 +1,11 @@
 name: Unit tests and validation
 on:
   push:
+    branches-ignore: [main]
+    tags-ignore: ['**']
   pull_request:
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish a prerelease from main
-        type: boolean
-        default: false
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -63,31 +61,3 @@ jobs:
           name: bug-replay
           path: dist/bug-replay.zip
           if-no-files-found: error
-  release:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
-    needs: package
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    concurrency:
-      group: bug-replay-release
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v7
-        with:
-          name: bug-replay
-      - name: Publish prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TARGET: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          VERSION=$(node -p "require('./manifest.json').version")
-          TAG="v$VERSION"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release already exists. Increment manifest and package versions."; exit 1
-          fi
-          mv bug-replay.zip "bug-replay-$TAG.zip"
-          gh release create "$TAG" "bug-replay-$TAG.zip" --target "$TARGET" --title "BugReplay $TAG" --generate-notes --prerelease
