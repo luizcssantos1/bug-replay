@@ -61,20 +61,20 @@ npm run test:coverage
 npm run test:ci
 ```
 
-Measured baseline from [CI #2](https://github.com/luizcssantos1/bug-replay/actions/runs/50222762474), 2026-12-18:
+Measured baseline from [CI #16](https://github.com/luizcssantos1/bug-replay/actions/runs/50223450143), 2026-12-18:
 
 | Metric | Result | Required minimum |
 | --- | ---: | ---: |
-| Tests | 39/39 | All |
+| Tests | 51/51 | All |
 | Lines | 100% | 80% |
 | Statements | 100% | 80% |
-| Functions | 95.23% | 75% |
-| Branches | 77.98% | 60% |
+| Functions | 95.83% | 75% |
+| Branches | 79.38% | 60% |
 
 CI validates syntax, runs tests and enforces the coverage gate on pushes, PRs and manual runs. Failures block extension packaging. JUnit, HTML, LCOV and JSON coverage reports are uploaded in the unit-test-reports artifact for 14 days. The installable ZIP is uploaded as the bug-replay artifact after checks pass. Tests use mocked Chromium APIs, jsdom and synthetic data; they do not replace real Chrome/Brave validation or security audits.
 
 ## Roadmap
-Real-browser E2E tests, published release automation, expanded branch coverage and a real demonstration.
+Real-browser E2E tests, real-browser validation of prereleases, expanded branch coverage and a real demonstration.
 
 ## License
 [MIT](LICENSE)
