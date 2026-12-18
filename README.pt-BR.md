@@ -5,7 +5,7 @@
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue) ![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/luizcssantos1/bug-replay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/luizcssantos1/bug-replay/actions/workflows/ci.yml)
 
-Extensão Chromium open-source para coletar evidências de rede e console sem abrir o DevTools. Versão experimental v0.1.6.
+Extensão Chromium open-source para coletar evidências de rede e console sem abrir o DevTools. Versão experimental v0.2.0.
 
 ## Por que BugReplay?
 Capture evidências durante uma sessão de QA e transforme os dados em um relatório de bug reproduzível sem manter o DevTools aberto.
@@ -17,6 +17,7 @@ Capture evidências durante uma sessão de QA e transforme os dados em um relat�
 - Copiar cURL, copiar relatório e exportar JSON.
 - Armazenamento de sessão com retenção de 5/15/30/60 minutos.
 - Captura local, sem upload externo ou telemetria.
+- Indicador REC, contadores e filtros por URL/método e status.
 
 ## Instalação
 1. Baixe o ZIP em Code > Download ZIP ou clone o repositório.
@@ -25,6 +26,21 @@ Capture evidências durante uma sessão de QA e transforme os dados em um relat�
 
 ## Como utilizar
 Abra a extensão em uma aba de teste autorizada, configure as origens e a retenção, inicie a captura, reproduza o problema e pare para consultar ou exportar as evidências.
+
+## Teste manual com ambiente local
+
+1. Baixe o ZIP instalável do artefato **bug-replay** na [pipeline](https://github.com/luizcssantos1/bug-replay/actions/workflows/ci.yml), extraia e carregue a pasta que contém manifest.json no Brave/Chrome (Chromium 118+).
+2. Clone o repositório ou baixe o arquivo [lab/server.mjs](lab/server.mjs). Com Node.js 22, execute `npm run lab` na raiz do projeto ou `node server.mjs` na pasta do arquivo.
+3. Abra http://127.0.0.1:8765 em uma aba normal. Abra o BugReplay, confirme a origem exata e o consentimento e clique em Start. O ícone deve exibir REC.
+4. Na página de teste, clique em GET 200, POST 201, GET 400, GET 500, Slow response, XHR 200, Console error e JavaScript exception.
+5. Reabra o popup. Confira os contadores, filtre por URL/método ou sucesso/erro, abra Details, verifique Payload, Response e Timing. Use Copy cURL, Copy report e Export JSON.
+6. Clique em Stop. Confirme que novas requisições não são capturadas. Use Clear para excluir a sessão.
+
+O laboratório escuta somente em 127.0.0.1, usa dados sintéticos e não depende de serviços externos. A captura continua após fechar o popup; segue vinculada à aba e às origens autorizadas. Ao navegar para uma origem não autorizada, a sessão é encerrada. Em caso de interrupção do service worker, reabra o popup e reinicie a captura. Não abra o DevTools durante a captura, pois o debugger pode desconectar. Os filtros afetam apenas a visualização, não os dados exportados. O popup mostra até 100 requisições que correspondem aos filtros.
+
+### Publicação
+
+Na pipeline [Unit tests and validation](https://github.com/luizcssantos1/bug-replay/actions/workflows/ci.yml), execute Run workflow na main com publish habilitado para publicar uma pré-release após o Quality Gate. O ZIP contém a extensão; o laboratório fica no código-fonte.
 
 ## Arquitetura e desenvolvimento
 JavaScript · Manifest V3 · chrome.debugger/CDP · chrome.storage.session. Não requer build npm. Arquivos principais: `background.js`, `popup.html`, `popup.js` e `manifest.json`.
