@@ -14,7 +14,7 @@ beforeEach(async()=>{
  api={storage:{session:{get:vi.fn(async k=>({[k]:structuredClone(store[k])})),set:vi.fn(async v=>Object.assign(store,structuredClone(v))),remove:vi.fn(async k=>{delete store[k];})}},
  tabs:{query:vi.fn().mockResolvedValue([{id:42,url:origin+'/page'}]),onUpdated:{addListener:fn=>updated=fn}},
  debugger:{attach:vi.fn().mockResolvedValue(undefined),detach:vi.fn().mockResolvedValue(undefined),sendCommand:vi.fn(async(_target,cmd)=>cmd==='Network.getResponseBody'?{body:'{"ok":true}',base64Encoded:false}:{}),onEvent:{addListener:fn=>event=fn},onDetach:{addListener:fn=>detach=fn}},
- runtime:{onMessage:{addListener:fn=>listener=fn}},alarms:{create:vi.fn(),onAlarm:{addListener:fn=>alarm=fn}}};
+ action:{setBadgeText:vi.fn().mockResolvedValue(undefined),setBadgeBackgroundColor:vi.fn().mockResolvedValue(undefined)},runtime:{onMessage:{addListener:fn=>listener=fn}},alarms:{create:vi.fn(),onAlarm:{addListener:fn=>alarm=fn}}};
  vi.stubGlobal('chrome',api);await import('../background.js');
 });
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();});
@@ -46,4 +46,10 @@ describe('Capture and retention',()=>{
  it('prunes expired events from the alarm',async()=>{await start({retention:5});request();response();finish();await captured();vi.advanceTimersByTime(300001);alarm({name:'privacy-retention'});await send('status');expect(store.session.events).toEqual([]);});
  it('keeps at most 1,000 events',async()=>{await start();store.session.events=Array.from({length:1000},(_,i)=>({time:Date.now(),type:'console',i}));request();response();finish();const events=await captured();expect(events).toHaveLength(1000);expect(events[0].i).toBe(1);});
  it('enforces the serialized session size limit',async()=>{await start();store.session.events=Array.from({length:10},()=>({time:Date.now(),type:'console',data:'x'.repeat(150000)}));request();response();finish();expect(JSON.stringify(await captured()).length).toBeLessThanOrEqual(1500000);});
+});
+
+describe('Recording indicator and recovery',()=>{
+ it('sets REC when starting and clears it when stopping',async()=>{await start();expect(api.action.setBadgeText).toHaveBeenLastCalledWith({text:'REC'});await send('stop');expect(api.action.setBadgeText).toHaveBeenLastCalledWith({text:''});});
+ it('does not leave an interrupted session marked active after worker restart',async()=>{store.session={tabId:42,active:true,events:[],origins:[origin],retention:15};const r=await send('status');expect(r.session.active).toBe(false);expect(r.session.detachReason).toContain('interrupted');expect(api.debugger.detach).toHaveBeenCalledWith(tab);});
+ it('rejects unknown commands',async()=>{expect((await send('unexpected')).error).toContain('Unknown action');});
 });
