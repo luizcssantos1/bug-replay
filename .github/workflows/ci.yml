@@ -1,0 +1,60 @@
+name: Unit tests and validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install test dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - name: Check JavaScript syntax
+        run: npm run check
+      - name: Run tests and enforce coverage
+        run: |
+          mkdir -p reports
+          npm run test:ci
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node --input-type=commonjs -e 'const c=require("./coverage/coverage-summary.json").total; console.log("## Coverage\n\n| Metric | Coverage |\n|---|---:|"); for(const k of ["lines","statements","functions","branches"]) console.log("| "+k+" | "+c[k].pct+"% |");' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: unit-test-reports
+          path: |
+            reports/
+            coverage/
+          if-no-files-found: warn
+          retention-days: 14
+  package:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Validate manifest and package extension
+        run: |
+          node --input-type=commonjs -e 'const fs=require("fs"), m=require("./manifest.json"), p=require("./package.json"); if(m.manifest_version!==3||m.version!==p.version) throw Error("Invalid manifest/version"); for(const f of [m.background.service_worker,m.action.default_popup,"popup.js"]) if(!fs.existsSync(f)) throw Error("Missing "+f);'
+          mkdir -p dist
+          zip -j dist/bug-replay.zip manifest.json background.js popup.html popup.js LICENSE PRIVACY.md SECURITY.md
+          unzip -t dist/bug-replay.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bug-replay
+          path: dist/bug-replay.zip
+          if-no-files-found: error
